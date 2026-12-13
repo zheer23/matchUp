@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MatchUp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#216B45;--gd:#17513a;--mint:#E8F5EB;--bg:#F0F7F2;--card:#fff;--ink:#1A241F;--mut:#52645A;--line:#C9D9CF;--err:#B3261E;--errbg:#FDECEA;--chip:#DCEBE1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#5FCB93;--gd:#8FE0B4;--mint:#1F3A2C;--bg:#0E1913;--card:#15241B;--ink:#EAF4ED;--mut:#A9BDB0;--line:#2F4A3A;--err:#FF8A80;--errbg:#3A1C1A;--chip:#244434}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Inter,system-ui,sans-serif;display:flex;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:420px;min-height:100vh;background:var(--card);display:flex;flex-direction:column;position:relative}
+@media(min-width:500px){body{padding:24px 0}#app{min-height:0;height:min(860px,calc(100vh - 48px));border-radius:32px;border:1px solid var(--line);overflow:hidden}}
+.scr{flex:1;overflow-y:auto;padding:12px 20px 20px;display:flex;flex-direction:column;animation:in .22s ease}
+@keyframes in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:4px 0 2px;line-height:1.15}h2{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--mut);margin:0 0 14px}
+button,select,input{font:inherit;color:inherit}
+.back{background:none;border:0;color:var(--g);font-weight:600;min-height:44px;min-width:44px;text-align:left;padding:0;cursor:pointer;align-self:flex-start}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:12px;border:0;background:var(--g);color:var(--card);font-weight:600;cursor:pointer;margin-top:10px;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.97);background:var(--gd)}
+.btn.sec{background:var(--mint);color:var(--g)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.sm{width:auto;padding:0 18px}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;min-height:44px}
+.card:active{background:var(--mint)}
+.card b{display:block;font-size:17px;margin-bottom:2px}.card small{display:block;color:var(--mut);font-size:16px;line-height:1.5}small{font-size:14px}.grp{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:14px 0}.grp h3{font-size:16px;margin:12px 0 0;color:var(--g)}.req{color:var(--err)}
+.badge{display:inline-block;background:var(--mint);color:var(--g);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;margin-top:6px}
+.box{background:var(--mint);border-radius:12px;padding:14px;margin:6px 0}
+.box.c{text-align:center;padding:28px 14px;margin:14px 0}
+.box h3{margin:8px 0 4px;color:var(--g);font-size:22px}
+.pitch{background:var(--g);border-radius:12px;height:130px;position:relative;margin:10px 0 14px}
+.pitch:before{content:"";position:absolute;inset:12px;border:1.5px solid #cfe6d8;border-radius:3px}
+.pitch:after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border:1.5px solid #cfe6d8;border-radius:50%;box-shadow:0 0 0 0 #cfe6d8}
+.inp{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.inp.bad{border:2px solid var(--err)}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{min-height:48px;padding:0 20px;border-radius:99px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--g);color:var(--card);border-color:var(--g)}
+.err{color:var(--err);font-weight:500;margin:2px 0 0;font-size:14px}
+.errbar{background:var(--errbg);border:1px solid var(--err);color:var(--err);border-radius:10px;padding:10px 12px;margin:4px 0 8px;font-weight:600}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--g);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.tick{font-size:44px;color:var(--g);line-height:1}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--mut)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tab{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--mint);color:var(--g);border-color:var(--g)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+nav button{background:none;border:0;min-height:48px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+nav button[aria-current=page]{background:var(--mint);color:var(--g)}
+nav i{font-style:normal;font-size:18px;line-height:1}
+.logo{font-size:34px;font-weight:700;margin:20px 0 0}
+.big{font-size:30px;font-weight:700;color:var(--g);line-height:1.15;margin:22px 0 10px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--card);padding:12px 14px;border-radius:10px;font-weight:500}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<script>
+var PITCH="Sami Abdulrahman Park";
+var M=[
+ {id:1,t:"5-a-side · Sami Abdulrahman",pl:"Sami Abdulrahman Park · Erbil",when:"Today · 7:00–8:00 PM",km:1.2,spots:2,n:8,max:10,cost:"5,000 IQD per player",org:"Ahmed · Beginner friendly"},
+ {id:2,t:"7-a-side · Dream City",pl:"Dream City · Erbil",when:"Today · 8:30 PM",km:2.5,spots:5,n:2,max:7,cost:"5,000 IQD per player",org:"Karwan · All levels"},
+ {id:3,t:"Friendly 7-a-side · Ankawa pitch",pl:"Ankawa pitch · Erbil",when:"Tomorrow · 6:30 PM",km:4,spots:4,n:3,max:7,cost:"5,000 IQD per player",org:"Dilan · All levels"},
+ {id:4,t:"5-a-side · Bakhtiari Pitch",pl:"Bakhtiari Pitch · Erbil",when:"Today · 9:00 PM",km:3.1,spots:3,n:7,max:10,cost:"5,000 IQD per player",org:"Rawand · All levels"},
+ {id:5,t:"7-a-side · Empire Pitch",pl:"Empire Pitch · Erbil",when:"Tomorrow · 7:30 PM",km:5.2,spots:6,n:8,max:14,cost:"6,000 IQD per player",org:"Shvan · Intermediate"},
+ {id:6,t:"5-a-side · Shanadar Pitch",pl:"Shanadar Pitch · Erbil",when:"Friday · 5:00 PM",km:6,spots:4,n:6,max:10,cost:"5,000 IQD per player",org:"Hawre · Beginner friendly"}
+];
+var S={screen:"welcome",stack:[],joined:false,created:null,dist:"any",q:"",tab:"joined",cur:1,
+ f:{name:"Friendly 5-a-side",pitch:"",date:"",time:"",format:"5-a-side",limit:"10 players",cost:"5,000 IQD",notes:"Friendly game, all levels welcome"},invalid:false,timer:null,toast:""};
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function go(s,keep){if(S.timer){clearTimeout(S.timer);S.timer=null}if(!keep&&S.screen!==s)S.stack.push(S.screen);S.screen=s;S.toast="";render();var sc=$(".scr");if(sc)sc.scrollTop=0}
+function back(){var p=S.stack.pop();go(p||"home",true)}
+function home(){S.stack=[];go("home",true)}
+function topBar(){return '<button class="back" data-a="back" aria-label="Go back">‹ Back</button>'}
+function nav(a){var t=[["home","⌂","Home"],["find","⌕","Find"],["create","+","Create"],["mine","▦","My games"]];
+ return "<nav aria-label='Main'>"+t.map(function(x){return '<button data-go="'+x[0]+'" '+(a===x[0]?'aria-current="page"':'')+'><i>'+x[1]+'</i>'+x[2]+'</button>'}).join("")+"</nav>"}
+function wrap(body,n){return '<main class="scr">'+body+'</main>'+(n?nav(n):"")+(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':"")}
+function mcard(m,extra){return '<button class="card" data-open="'+m.id+'"><b>'+esc(m.t)+'</b><small>'+esc(m.when)+' · '+m.km+' km away</small><span class="badge">'+(extra||m.spots+' spots left')+'</span></button>'}
+function myCard(){var c=S.created;return '<button class="card" data-go="mine"><b>'+esc(c.name)+'</b><small>'+esc(c.date)+' · '+esc(c.time)+' · You organize</small><span class="badge">Published</span></button>'}
+
+var V={
+welcome:function(){return '<main class="scr"><div class="logo">MatchUp</div><p class="sub" style="margin-top:2px">Find your next game.</p><div class="pitch" style="margin-top:34px" role="img" aria-label="Football pitch"></div><div class="big">Your next match<br>is one tap away.</div><p class="sub">Find local games, meet players and get back on the pitch.</p><div style="flex:1"></div><button class="btn" data-go="home">Get started</button><p class="sub" style="text-align:center;margin-top:10px">Explore local games · No sign-in needed</p></main>'},
+home:function(){
+ var list=(S.created?myCard():"")+mcard(M[0],S.joined?"Joined":null)+mcard(M[2]);
+ return wrap('<h1>Home</h1><p class="sub">Good afternoon, Alex</p><div class="inp" style="display:flex;align-items:center;color:var(--mut)">Location: Erbil, Iraq</div><h2>Find a game near you</h2>'+list+'<h2>Or create your own game</h2><div class="box"><p style="margin:0 0 4px;color:var(--mut)">Bring players together and set up your own match.</p><button class="btn sm" data-go="create">Create a match</button></div><button class="back" data-go="find" style="margin-top:6px">See all matches →</button>',"home")},
+find:function(){
+ var q=S.q.toLowerCase(),l=M.filter(function(m){return(S.dist!=="near"||m.km<1)&&(m.t+m.pl).toLowerCase().indexOf(q)>-1});
+ if(S.dist==="near"&&!q)return V.empty();
+ var chips=[["any","Any day"],["fmt","Any format"],["near","Under 1 km"]].map(function(c){var on=(S.dist===c[0])||(c[0]==="any"&&S.dist==="fmt");return '<button class="chip" data-d="'+c[0]+'" aria-pressed="'+(S.dist===c[0])+'">'+(S.dist===c[0]?'✓ ':'')+c[1]+'</button>'}).join("");
+ return wrap('<h1>Find a match</h1><p class="sub">Choose a game that works for you.</p><input class="inp" id="q" placeholder="Search area or pitch" aria-label="Search area or pitch" value="'+esc(S.q)+'"><h2 style="font-size:17px;margin-bottom:8px">Filter by</h2><div class="chips">'+chips+'</div><h2>Available matches · '+l.length+'</h2>'+(l.length?l.map(function(m){return mcard(m,m.id===1&&S.joined?"Joined":null)}).join(""):'<p class="sub">No games match “'+esc(S.q)+'”. Try a different area.</p>'),"find")},
+empty:function(){return wrap('<button class="back" data-a="back">‹ Back</button><h1>No matches nearby</h1><p class="sub">Under 1 km · Erbil</p><div class="box c"><div class="tick" aria-hidden="true">⌕</div><h3>No games this close.</h3><p class="sub" style="margin:0">Try a wider area to find your next match. Your other filters will stay the same.</p></div><button class="btn" data-a="alld">Show all distances</button><button class="btn sec" data-a="home">Back to Home</button>')},
+details:function(){var m=M.find(function(x){return x.id===S.cur}),n=m.n+(S.joined&&m.id===1?1:0),left=m.max-n;
+ return wrap(topBar()+'<h1>Match details</h1><p class="sub">Review the details before joining.</p><div class="pitch" role="img" aria-label="Football pitch"></div><b style="font-size:17px">'+esc(m.t)+'</b><p class="sub">'+esc(m.pl)+'</p><div class="box"><div class="kv"><span>Date &amp; time</span><span>'+esc(m.when)+'</span></div><div class="kv"><span>Players</span><span>'+n+' / '+m.max+' joined · '+left+' spots open</span></div><div class="kv" style="border:0"><span>Cost</span><span>'+m.cost+'</span></div></div><p class="sub">Organizer: '+esc(m.org)+'</p>'+(S.joined&&m.id===1?'<button class="btn" data-go="mine">You’re in · View my matches</button>':'<button class="btn" data-a="join">Join this match</button><p class="sub" style="text-align:center;margin-top:8px">You can leave the match before it starts.</p>'))},
+joining:function(){var m=M[0];return wrap(topBar().replace("Back","Back to match")+'<h1>Joining match</h1><p class="sub">We’re saving your place on the pitch.</p><div class="box c"><div class="spin" role="progressbar" aria-label="Saving your spot"></div><b>Saving your spot…</b><p class="sub" style="margin:4px 0 0">This will only take a moment.</p></div>'+sum(m,"8 / 10 joined · 2 spots open"))},
+joinedOk:function(){var m=M[0];return wrap('<button class="back" data-a="home">‹ Back</button><h1>Match joined</h1><p class="sub">Your place is confirmed. See you there.</p><div class="box c"><div class="tick" aria-hidden="true">✓</div><h3>You’re in, Alex.</h3><p class="sub" style="margin:0">Get your boots ready for kick-off.</p></div>'+sum(m,"Your place is confirmed · 9 / 10 joined")+'<p class="sub" style="text-align:center">No payment taken. Pay at the pitch.</p><button class="btn" data-a="home">Back to Home</button><button class="btn sec" data-go="mine">View my matches</button>')},
+mine:function(){
+ var j=S.tab==="joined",items="";
+ if(j&&S.joined)items='<h2>Upcoming · 1</h2><button class="card" data-open="1"><b>5-a-side · Sami Abdulrahman</b><small>Today · 7:00–8:00 PM · 5,000 IQD per player</small><span class="badge">Your place is confirmed · 9 / 10 joined</span></button><p class="sub">Your place is saved. See you on the pitch.</p><div style="flex:1"></div><button class="btn" data-go="find">Find another match</button>';
+ else if(!j&&S.created){var c=S.created;items='<h2>Upcoming · 1</h2><div class="card" style="cursor:default"><b>'+esc(c.name)+'</b><small>'+esc(c.pitch)+' · Erbil</small><small>'+esc(c.date)+' · '+esc(c.time)+'</small><small>'+esc(c.cost)+' per player</small><span class="badge">You are the organizer · 1 / 10 joined</span></div><p class="sub">You’re the organizer. Invite players to join.</p><div style="flex:1"></div><button class="btn" data-go="create">Create another match</button>'}
+ else items='<div class="box c" style="margin-top:30px"><div class="tick" aria-hidden="true">⌕</div><h3>No games to show yet.</h3><p class="sub" style="margin:0">Join a local match or organize your own. Your games will appear here.</p></div><button class="btn" data-go="find">Find a match</button><button class="btn sec" data-go="create">Create a match</button>';
+ return wrap('<h1>My matches</h1><p class="sub">Your joined and organized games.</p><div class="tabs" role="tablist"><button class="tab" role="tab" data-t="joined" aria-selected="'+j+'">Joined</button><button class="tab" role="tab" data-t="created" aria-selected="'+!j+'">Created</button></div>'+items,"mine")},
+create:function(){var f=S.f,bad=S.invalid,P=!f.pitch&&bad,D=!f.date&&bad,T=!f.time&&bad;
+ function sel(id,opts,v,b,ph){return '<select class="inp'+(b?' bad':'')+'" data-f="'+id+'" aria-label="'+id+'"'+(b?' aria-invalid="true"':'')+'><option value="">'+ph+'</option>'+opts.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'}
+ var ready=f.pitch&&f.date&&f.time,R='<span class="req" aria-hidden="true"> *</span>';
+ return wrap(topBar()+'<h1>Create a match</h1>'+(bad?'<div class="errbar" role="alert">⚠ Choose a pitch, date and start time.</div>':'<p class="sub">Set up a game for other players. Fields marked <span class="req">*</span> are required.</p>')+
+ '<section class="grp"><h3>1 · Match</h3><label>Match name</label><input class="inp" data-f="name" value="'+esc(f.name)+'">'+
+ '<label>Pitch / location'+R+'</label>'+sel("pitch",[PITCH,"Dream City","Ankawa pitch","Bakhtiari Pitch","Empire Pitch","Shanadar Pitch"],f.pitch,P,"Choose a nearby pitch")+(P?'<p class="err">⚠ Pitch is required.</p>':'')+'</section>'+
+ '<section class="grp"><h3>2 · When</h3><div class="row"><div><label>Date'+R+'</label>'+sel("date",["Today","Tomorrow","Friday"],f.date,D,"Select date")+(D?'<p class="err">⚠ Pick a date.</p>':'')+'</div><div><label>Start time'+R+'</label>'+sel("time",["5:00 PM","6:00 PM","7:00 PM","8:00 PM"],f.time,T,"Choose time")+(T?'<p class="err">⚠ Pick a time.</p>':'')+'</div></div></section>'+
+ '<section class="grp"><h3>3 · Players and cost</h3><div class="row"><div><label>Match format</label>'+sel("format",["5-a-side","7-a-side"],f.format,0,"Format")+'</div><div><label>Player limit</label>'+sel("limit",["10 players","14 players"],f.limit,0,"Limit")+'</div></div>'+
+ '<label>Cost per player</label><input class="inp" data-f="cost" value="'+esc(f.cost)+'"></section>'+
+ '<section class="grp"><h3>4 · Notes <span style="font-weight:400;color:var(--mut)">(optional)</span></h3><input class="inp" aria-label="Notes (optional)" data-f="notes" value="'+esc(f.notes)+'" style="margin-top:8px"></section>'+
+ (ready&&f.pitch===PITCH&&f.date==="Tomorrow"&&f.time==="6:00 PM"?'<div class="box"><b style="color:var(--g)">Suggested details selected</b><small style="display:block;color:var(--mut)">Tomorrow · 6:00–7:00 PM · Sami Park</small></div>':'<button class="card" data-a="suggest" style="background:var(--mint)"><b style="color:var(--g)">Use suggested details</b><small>Tomorrow · 6:00–7:00 PM · Sami Park</small></button>')+
+ '<button class="btn" data-a="publish">Publish match</button><p class="sub" style="text-align:center;margin-top:8px">Your match will appear in Find a Match.</p>',"create")},
+publishing:function(){var f=S.f;return wrap(topBar().replace("Back","Back to details")+'<h1>Publishing match</h1><p class="sub">Making room for your next game.</p><div class="box c"><div class="spin" role="progressbar" aria-label="Publishing"></div><b>Publishing your game…</b><p class="sub" style="margin:4px 0 0">This will only take a moment.</p></div><div class="box"><b>'+esc(f.name)+'</b><small style="display:block;color:var(--mut)">'+esc(f.pitch)+' · Erbil · '+esc(f.date)+' · '+esc(f.time)+'</small><small style="display:block;color:var(--g);font-weight:600">Ready to publish · '+f.limit+' maximum</small></div>')},
+published:function(){var c=S.created;return wrap('<button class="back" data-a="home">‹ Back</button><h1>Match published</h1><p class="sub">Your game is live and ready for players.</p><div class="box c"><div class="tick" aria-hidden="true">✓</div><h3>You’re the organizer.</h3><p class="sub" style="margin:0">Players can now find and join your game.</p></div>'+sum({t:c.name,pl:c.pitch+" · Erbil",when:c.date+" · "+c.time,cost:c.cost+" per player"},"You are the organizer · 1 / 10 joined")+'<p class="sub" style="text-align:center">You can review your game in My games.</p><button class="btn" data-a="home">Back to Home</button><button class="btn sec" data-a="viewc">View created match</button>')}
+};
+function sum(m,st){return '<div class="box"><b>'+esc(m.t)+'</b><small style="display:block;color:var(--mut)">'+esc(m.pl)+'</small><small style="display:block;color:var(--mut)">'+esc(m.when)+'</small><small style="display:block;color:var(--mut)">'+esc(m.cost)+'</small><small style="display:block;color:var(--g);font-weight:600">'+st+'</small></div>'}
+V.joinedOk.nav=0;
+function render(){var k=S.screen;$("#app").innerHTML=V[k]();}
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-go],[data-a],[data-open],[data-d],[data-t]");if(!t)return;
+ if(t.dataset.open){S.cur=+t.dataset.open;return go("details")}
+ if(t.dataset.d){S.dist=t.dataset.d;return render()}
+ if(t.dataset.t){S.tab=t.dataset.t;return render()}
+ if(t.dataset.go){var g=t.dataset.go;if(["home","find","create","mine"].indexOf(g)>-1&&["welcome"].indexOf(S.screen)<0&&t.closest("nav"))S.stack=[];if(g==="find"&&!t.closest("nav")&&0)S.dist="any";if(g==="mine"&&S.screen==="joinedOk")S.tab="joined";return go(g,!!t.closest("nav")&&0)}
+ var a=t.dataset.a;
+ if(a==="back")return back();
+ if(a==="home")return home();
+ if(a==="alld"){S.dist="any";S.q="";return go("find",true)}
+ if(a==="join"){go("joining");S.timer=setTimeout(function(){S.timer=null;S.joined=true;S.screen="joinedOk";render()},1800);return}
+ if(a==="suggest"){S.f.pitch=PITCH;S.f.date="Tomorrow";S.f.time="6:00 PM";S.invalid=false;return render()}
+ if(a==="publish"){var f=S.f;if(!f.pitch||!f.date||!f.time){S.invalid=true;render();return}S.invalid=false;go("publishing");S.timer=setTimeout(function(){S.timer=null;S.created={name:f.name,pitch:f.pitch,date:f.date,time:f.time.replace(/(\d+):00 (AM|PM)/,"$1:00–"+((+f.time.split(":")[0])%12+1)+":00 $2"),cost:f.cost};S.screen="published";render()},1800);return}
+ if(a==="viewc"){S.tab="created";return go("mine")}
+});
+document.addEventListener("input",function(e){var t=e.target;if(t.id==="q"){S.q=t.value;var p=t.selectionStart;render();var n=$("#q");if(n){n.focus();n.setSelectionRange(p,p)}}else if(t.dataset.f&&t.tagName==="INPUT")S.f[t.dataset.f]=t.value});
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset.f&&t.tagName==="SELECT"){S.f[t.dataset.f]=t.value;if(S.invalid&&S.f.pitch&&S.f.date&&S.f.time)S.invalid=false;render()}});
+render();
+</script>
+</body>
+</html>
